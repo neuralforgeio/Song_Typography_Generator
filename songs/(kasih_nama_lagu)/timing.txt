@@ -1,0 +1,9 @@
+# waktu (detik) mulai dan selesai ketik tiap baris lirik, urut dari baris 1.
+# Format: mulai selesai   (kolom selesai boleh dikosongkan)
+# Jeda lagu sekitar 8.0-10.2 detik: kursor akan diam berkedip.
+0.1   6.3
+10.9  15.4
+15.5  21.0
+21.4  25.0
+26.0  30.3
+30.6  32.7
