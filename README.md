@@ -33,6 +33,7 @@ Proyek ini adalah mesin pembuat video otomatis yang menghasilkan video vertikal 
    ```
 2. Instal dependensi:
    ```bash
+   winget install Gyan.FFmpeg
    pip install -r requirements.txt
    ```
 
