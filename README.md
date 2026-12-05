@@ -1,73 +1,156 @@
-# Song Typography Generator (typosong)
+# Song Typography Generator
 
-Proyek ini adalah mesin pembuat video otomatis yang menghasilkan video vertikal (9:16) dengan efek "lirik diketik seperti kode" (Go, Rust, atau Python). Sistem ini secara otomatis menganalisis audio, membagi baris lirik, dan merender video dengan animasi kamera yang dinamis.
+**Song Typography Generator (typosong)** mengubah lirik lagu menjadi video vertikal 9:16 dengan animasi teks yang tampil seperti kode. Pilih gaya Go, Rust, atau Python, lalu generator akan menyelaraskan pengetikan lirik dengan audio.
 
-## Fitur Utama
-- **Multi-Bahasa Kode:** Pilih gaya penulisan kode untuk lirik: Go, Rust, atau Python.
-- **Analisis Audio Otomatis:** Menggunakan algoritma *spectral flux* dan *RMS envelope* untuk mendeteksi bagian vokal dan batas frasa tanpa perlu penandaan manual.
-- **Penjadwalan Otomatis:** Membagi lirik ke dalam slot waktu berdasarkan bobot panjang karakter dan deteksi vokal.
-- **Render Paralel:** Mendukung pemrosesan multiproses untuk mempercepat render video pada CPU/GPU.
-- **Animasi Kamera:** Efek *zoom*, *rotate*, *shear*, dan *tilt* yang halus menggunakan interpolasi kamera.
-- **Dukungan Encoder:** Mendukung `nvenc` (NVIDIA GPU) untuk kecepatan maksimal atau `libx264` (CPU).
+## Fitur
 
-## Algoritma Kerja
-1. **Ekstraksi Audio:** Mengambil durasi dan menganalisis profil frekuensi menggunakan `ffmpeg`.
-2. **Deteksi Vokal:** Melakukan *filtering* (highpass/lowpass) dan menghitung RMS untuk menentukan kapan vokal aktif.
-3. **Onset Detection:** Menggunakan *Spectral Flux* untuk mendeteksi ketukan/transisi tajam.
-4. **Scheduling:** Baris lirik dipetakan ke segmen vokal terdeteksi. Jika lirik terlalu panjang, sistem akan membagi baris secara proporsional.
-5. **World Building:** Membangun "dunia" lirik dalam koordinat 2D, menghitung posisi kolom dan indentasi berdasarkan gaya bahasa yang dipilih.
-6. **Rendering:** Setiap *frame* dihitung dengan mengaplikasikan transformasi kamera dan *smoothstep* untuk efek transisi yang halus.
+- Gaya tipografi kode: Go, Rust, dan Python.
+- Analisis audio otomatis untuk memperkirakan bagian vokal dan batas frasa.
+- Timing manual melalui `timing.txt` agar awal dan akhir pengetikan setiap baris dapat disesuaikan.
+- Preview satu frame untuk memeriksa tampilan pada timestamp tertentu.
+- Render video dengan encoder CPU (`libx264`) atau NVIDIA NVENC jika tersedia.
+- Resolusi, FPS, dan jumlah worker dapat disesuaikan.
 
-## Cara Penggunaan
+## Persyaratan
 
-### Persyaratan Sistem
-- FFmpeg (dengan dukungan `ffprobe`)
-- Python 3.10+
-- Library: `opencv-python`, `numpy`, `Pillow`
+- Python 3.10 atau lebih baru.
+- FFmpeg yang menyertakan `ffprobe`, dan keduanya harus tersedia di PATH.
+- Dependensi Python di `requirements.txt`.
 
-### Instalasi
-1. Clone repositori:
-   ```bash
-   git clone https://github.com/neuralforgeio/Song_Typography_Generator.git
-   cd Song_Typography_Generator
-   ```
-2. Instal dependensi:
-   ```bash
-   winget install Gyan.FFmpeg
-   pip install -r requirements.txt
-   ```
+### Instalasi di Windows PowerShell
 
-### Contoh Penggunaan
-Buat folder lagu (misal: `songs/lagu_saya/`) yang berisi:
-- `lagu_saya.mp3`
-- `lyrics.txt` (berisi lirik lagu)
-- `timing.txt` (berisi timing setiap lirik lagu sesuai dengan waktunya)
+```powershell
+git clone https://github.com/neuralforgeio/Song_Typography_Generator.git
+cd Song_Typography_Generator
 
-Jalankan perintah berikut:
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 
-**Opsi 1: Menggunakan gaya kode Go (Default)**
-```bash
-python typosong.py --song songs/lagu_saya/
+winget install Gyan.FFmpeg
 ```
 
-**Opsi 2: Menggunakan gaya kode Rust dengan resolusi kustom**
-```bash
-python typosong.py --song songs/lagu_saya/ --lang rust --w 1080 --h 1920 --fps 60
+Tutup dan buka kembali terminal setelah instalasi FFmpeg, lalu verifikasi:
+
+```powershell
+ffmpeg -version
+ffprobe -version
+python --version
 ```
 
-**Opsi 3: Menggunakan gaya kode Python dengan GPU (NVENC)**
-```bash
-python typosong.py --song songs/lagu_saya/ --lang python --encoder nvenc
+Apabila PowerShell menolak aktivasi virtual environment, jalankan Python dari environment secara langsung:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe typosong.py --song "songs/lagu_saya" --lang go
 ```
 
-**Opsi 4: Membuat preview satu frame pada detik ke-10**
+### Instalasi di Linux atau macOS
+
 ```bash
-python typosong.py --song songs/lagu_saya/ --still 10
+git clone https://github.com/neuralforgeio/Song_Typography_Generator.git
+cd Song_Typography_Generator
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-## Struktur Folder
-- `typosong.py`: Entry point utama.
-- `typosong_core.py`: Inti algoritma (audio analysis, scheduling, rendering).
-- `fonts/`: Koleksi font yang digunakan.
-- `songs/`: Folder contoh lagu.
+Install FFmpeg melalui package manager sistem operasi Anda.
 
+## Menyiapkan folder lagu
+
+Buat satu folder untuk setiap lagu. Contoh:
+
+```text
+songs/
+└── lagu_saya/
+    ├── lagu_saya.mp3
+    ├── lyrics.txt
+    └── timing.txt
+```
+
+Ketentuan file:
+
+- Letakkan satu file audio di folder lagu. Format yang didukung: MP3, WAV, M4A, FLAC, OGG, dan AAC.
+- Tulis lirik di `lyrics.txt`, satu baris untuk satu bagian lirik yang ingin ditampilkan.
+- Baris kosong dan baris yang diawali `#` diabaikan.
+- Urutan baris di `lyrics.txt` harus sama dengan urutan baris di `timing.txt`.
+- `timing.txt` bersifat opsional. Tanpanya, generator akan membuat perkiraan otomatis.
+
+## Mengatur timing lirik
+
+Timing menentukan kapan teks mulai diketik dan kapan seluruh karakter pada baris tersebut selesai muncul. Untuk panduan lengkap, contoh, dan cara memperbaiki timing yang meleset, baca **[TIMING_GUIDE.md](TIMING_GUIDE.md)**.
+
+Contoh isi `timing.txt`:
+
+```text
+# mulai selesai, satu baris timing untuk setiap baris lirik
+0:12.40 0:15.60
+0:15.90 0:18.20
+0:20.50 0:23.10
+```
+
+Waktu dihitung dari awal file audio. Format yang diterima adalah detik (`12.40`) atau menit:detik (`0:12.40`). Sebaiknya isi waktu mulai dan selesai untuk setiap baris agar hasilnya lebih mudah dikendalikan.
+
+### Membuat timing otomatis terlebih dahulu
+
+Jika `timing.txt` belum ada, jalankan generator seperti biasa. Program akan menganalisis audio, membuat video perkiraan, dan menyimpan hasil perkiraan waktu ke `timing.auto.txt`.
+
+Di PowerShell, salin hasil perkiraan tersebut sebagai titik awal untuk diedit:
+
+```powershell
+Copy-Item "songs/lagu_saya/timing.auto.txt" "songs/lagu_saya/timing.txt"
+```
+
+Edit `timing.txt`, lalu jalankan generator lagi. Ketika file itu tersedia, generator akan memakai timing manual tersebut.
+
+## Menjalankan generator
+
+### Go (default)
+
+```powershell
+python typosong.py --song "songs/lagu_saya"
+```
+
+### Rust dengan resolusi 1080 x 1920 dan 60 FPS
+
+```powershell
+python typosong.py --song "songs/lagu_saya" --lang rust --w 1080 --h 1920 --fps 60
+```
+
+### Python dengan NVIDIA NVENC
+
+```powershell
+python typosong.py --song "songs/lagu_saya" --lang python --encoder nvenc
+```
+
+Jika NVENC tidak tersedia pada FFmpeg atau driver, program akan kembali menggunakan CPU.
+
+### Membuat preview pada detik ke-18
+
+```powershell
+python typosong.py --song "songs/lagu_saya" --lang go --still 18
+```
+
+Preview disimpan sebagai gambar PNG di folder lagu. Opsi ini hanya membuat satu frame, bukan video penuh.
+
+### Memilih file timing secara eksplisit
+
+```powershell
+python typosong.py --song "songs/lagu_saya" --timing "songs/lagu_saya/timing.txt" --lang go
+```
+
+## Struktur proyek
+
+- `typosong.py`: entry point utama.
+- `typosong_core.py`: analisis audio, penjadwalan lirik, dan rendering.
+- `fonts/`: font untuk video.
+- `songs/`: folder audio, lirik, dan timing setiap lagu.
+- `requirements.txt`: dependensi Python.
+- `TIMING_GUIDE.md`: panduan menyelaraskan lirik dengan audio.
+
+## Catatan Git
+
+Virtual environment, cache Python, file video hasil render, preview, dan timing otomatis diabaikan oleh Git. File sumber seperti `lyrics.txt`, `timing.txt`, font, dan kode tetap dapat disimpan di repository.
