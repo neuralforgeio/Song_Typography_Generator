@@ -41,6 +41,7 @@ Proyek ini adalah mesin pembuat video otomatis yang menghasilkan video vertikal 
 Buat folder lagu (misal: `songs/lagu_saya/`) yang berisi:
 - `lagu_saya.mp3`
 - `lyrics.txt` (berisi lirik lagu)
+- `timing.txt` (berisi timing setiap lirik lagu sesuai dengan waktunya)
 
 Jalankan perintah berikut:
 
