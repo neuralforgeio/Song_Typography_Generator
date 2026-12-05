@@ -88,8 +88,8 @@ Gunakan gejala hasil render sebagai petunjuk:
 
 | Gejala | Penyesuaian |
 |---|---|
-| Baris muncul sebelum vokal | Majukan waktu mulai ke angka yang lebih besar |
-| Baris muncul setelah vokal | Mundurkan waktu mulai ke angka yang lebih kecil |
+| Baris muncul sebelum vokal | Naikkan nilai timestamp mulai agar teks mulai lebih lambat |
+| Baris muncul setelah vokal | Turunkan nilai timestamp mulai agar teks mulai lebih awal |
 | Teks selesai diketik sebelum penyanyi selesai | Perbesar waktu selesai |
 | Teks belum selesai saat frasa vokal berakhir | Perkecil waktu selesai |
 | Pergantian baris terasa terlalu rapat | Beri jeda lebih panjang sebelum waktu mulai baris berikutnya |
